@@ -1,0 +1,154 @@
+#include <iostream>
+#include <iomanip>
+#include <thread>
+#include <chrono>
+#include <ctime>
+
+class DigitalClock {
+private:
+    int alarmHour;
+    int alarmMinute;
+    bool alarmSet;
+    
+public:
+    DigitalClock() : alarmHour(0), alarmMinute(0), alarmSet(false) {}
+    
+    void setAlarm(int hour, int minute) {
+        alarmHour = hour;
+        alarmMinute = minute;
+        alarmSet = true;
+        std::cout << "Alarm set for: " << std::setw(2) << std::setfill('0') << hour << ":"
+                  << std::setw(2) << std::setfill('0') << minute << std::endl;
+    }
+    
+    void clearAlarm() {
+        alarmSet = false;
+        std::cout << "Alarm cleared!" << std::endl;
+    }
+    
+    void displayTime() {
+        while (true) {
+            // Get current time
+            std::time_t now = std::time(nullptr);
+            std::tm* localTime = std::localtime(&now);
+            
+            int currentHour = localTime->tm_hour;
+            int currentMinute = localTime->tm_min;
+            int currentSecond = localTime->tm_sec;
+            
+            // Display time
+            std::cout << "\rCurrent time: " 
+                      << std::setw(2) << std::setfill('0') << currentHour << ":"
+                      << std::setw(2) << std::setfill('0') << currentMinute << ":"
+                      << std::setw(2) << std::setfill('0') << currentSecond
+                      << std::flush;
+            
+            // Check alarm
+            if (alarmSet && currentHour == alarmHour && currentMinute == alarmMinute && currentSecond == 0) {
+                std::cout << "\nALARM! ALARM! ALARM! Wake up! ⏰" << std::endl;
+            }
+            
+            // Wait for 1 second
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
+    }
+};
+
+int main() {
+    DigitalClock clock;
+    int choice;
+    
+    std::cout << "=== Digital Clock ===" << std::endl;
+    std::cout << "1. Set Alarm" << std::endl;
+    std::cout << "2. Clear Alarm" << std::endl;
+    std::cout << "3. Start Clock" << std::endl;
+    std::cout << "Enter choice: ";
+    std::cin >> choice;
+    
+    if (choice == 1) {
+        int hour, minute;
+        std::cout << "Enter alarm hour (0-23): ";
+        std::cin >> hour;
+        std::cout << "Enter alarm minute (0-59): ";
+        std::cin >> minute;
+        clock.setAlarm(hour, minute);
+    }
+    else if (choice == 2) {
+        clock.clearAlarm();
+    }
+    
+    std::cout << "Starting clock... Press Ctrl+C to stop" << std::endl;
+    clock.displayTime();
+    
+    return 0;
+}
+3. BMI Calculator (Калькулятор индекса массы тела)
+Файл: bmi_calculator.cpp
+
+cpp
+#include <iostream>
+#include <cmath>
+#include <iomanip>
+
+class BMICalculator {
+private:
+    double weight; // in kg
+    double height; // in meters
+    
+public:
+    void setData(double w, double h) {
+        weight = w;
+        height = h;
+    }
+    
+    double calculateBMI() const {
+        return weight / (height * height);
+    }
+    
+    std::string getCategory(double bmi) const {
+        if (bmi < 18.5) return "Underweight";
+        else if (bmi < 25) return "Normal weight";
+        else if (bmi < 30) return "Overweight";
+        else return "Obesity";
+    }
+    
+    void displayResults() const {
+        double bmi = calculateBMI();
+        std::string category = getCategory(bmi);
+        
+        std::cout << "\n=== BMI Results ===" << std::endl;
+        std::cout << "Weight: " << weight << " kg" << std::endl;
+        std::cout << "Height: " << height << " m" << std::endl;
+        std::cout << "BMI: " << std::fixed << std::setprecision(1) << bmi << std::endl;
+        std::cout << "Category: " << category << std::endl;
+        
+        // Additional health information
+        std::cout << "\nHealth Recommendations:" << std::endl;
+        if (bmi < 18.5) {
+            std::cout << "- Consider gaining weight healthily" << std::endl;
+            std::cout << "- Consult a nutritionist" << std::endl;
+        } else if (bmi < 25) {
+            std::cout << "- Maintain your current weight" << std::endl;
+            std::cout << "- Continue healthy habits" << std::endl;
+        } else {
+            std::cout << "- Consider weight loss strategies" << std::endl;
+            std::cout << "- Increase physical activity" << std::endl;
+        }
+    }
+};
+
+int main() {
+    BMICalculator calculator;
+    double weight, height;
+    
+    std::cout << "=== BMI Calculator ===" << std::endl;
+    std::cout << "Enter weight (kg): ";
+    std::cin >> weight;
+    std::cout << "Enter height (m): ";
+    std::cin >> height;
+    
+    calculator.setData(weight, height);
+    calculator.displayResults();
+    
+    return 0;
+}
